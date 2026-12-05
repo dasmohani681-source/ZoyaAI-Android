@@ -15,7 +15,10 @@ jobs:
           gradle-version: 8.9
       - name: Unzip
         run: |
-          unzip -q "ZoyaAssistant-Android-Kotlin (7).zip" -d src
+          ls -la
+          Z=$(ls | grep -F "(7)" | grep -i "zip" | head -1)
+          echo "Using: $Z"
+          unzip -q "$Z" -d src
           D=$(dirname "$(find src -name 'settings.gradle*' | head -1)")
           echo "DIR=$D" >> $GITHUB_ENV
       - name: Build
