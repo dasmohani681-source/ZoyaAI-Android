@@ -6,6 +6,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -13,9 +15,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - name: Unzip
+      - name: Unzip latest zip
         run: |
-          unzip -q "ZoyaAssistant-Android-Kotlin.zip" -d src
+          Z=$(git -c core.quotepath=false log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -v '^$' | head -1)
+          echo "Using: $Z"
+          SIZE=$(stat -c%s "$Z")
+          echo "Size: $SIZE bytes"
+          if [ "$SIZE" -lt 100000 ]; then
+            echo "ERROR: zip bahut chhoti hai, shayad HTML page hai. Dobara download karo."
+            exit 1
+          fi
+          unzip -q "$Z" -d src
           D=$(dirname "$(find src -name 'settings.gradle*' | head -1)")
           echo "DIR=$D" >> $GITHUB_ENV
       - name: Build
